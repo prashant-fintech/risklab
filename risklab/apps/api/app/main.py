@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.abspath(_core_src))
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 
-from app.routers import market_data, factors
+from app.routers import market_data, factors, vol
 
 app = FastAPI(
     title="RiskLab API",
@@ -35,6 +35,7 @@ app.add_middleware(
 
 app.include_router(market_data.router, prefix="/api/v1")
 app.include_router(factors.router, prefix="/api/v1")
+app.include_router(vol.router, prefix="/api/v1")
 
 
 @app.get("/health", tags=["health"])
