@@ -19,17 +19,19 @@ const NAV_ITEMS: NavItem[] = [
   { href: "/market-data", label: "Market Data", step: 1, description: "Fetch prices" },
   { href: "/pipeline", label: "Pipeline", step: 2, description: "Transform data" },
   { href: "/factors", label: "Factor Analysis", step: 3, description: "Compute factors" },
+  { href: "/vol", label: "Vol Models", step: 4, description: "EWMA · GARCH" },
 ]
 
 export function AppSidebar() {
   const pathname = usePathname()
-  const { pricesData, transformedData, factorData } = useRiskLabStore()
+  const { pricesData, transformedData, factorData, volResult } = useRiskLabStore()
 
   function stepStatus(step: number): "done" | "active" | "locked" {
     if (step === 0) return "done"
     if (step === 1) return pricesData ? "done" : "active"
     if (step === 2) return transformedData ? "done" : pricesData ? "active" : "locked"
     if (step === 3) return factorData ? "done" : transformedData ? "active" : "locked"
+    if (step === 4) return volResult ? "done" : transformedData ? "active" : "locked"
     return "locked"
   }
 

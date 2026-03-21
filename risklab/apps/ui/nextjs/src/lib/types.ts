@@ -103,6 +103,63 @@ export interface FactorPayload extends DataPayload {
   stats: FactorStats
 }
 
+// ---------- Volatility Models ----------
+
+export type GARCHDist = "normal" | "t" | "skewt" | "ged"
+
+export interface VolModelConfig {
+  column: string
+  ewma: {
+    enabled: boolean
+    lam: number
+    annualize: boolean
+  }
+  garch: {
+    enabled: boolean
+    p: number
+    q: number
+    dist: GARCHDist
+    horizon: number
+    annualize: boolean
+    evalWindow: number
+  }
+}
+
+export interface EWMAPayload {
+  dates: string[]
+  columns: string[]
+  data: Record<string, (number | null)[]>
+  params: { lam: number; annualize: boolean }
+}
+
+export interface GARCHFitPayload {
+  column: string
+  dates: string[]
+  conditional_vol: (number | null)[]
+  forecast: {
+    horizon: number
+    values: (number | null)[]
+    annualize: boolean
+  }
+  params: Record<string, number>
+  info_criteria: {
+    aic: number | null
+    bic: number | null
+    loglikelihood: number | null
+  }
+  metrics: {
+    mse: number | null
+    qlike: number | null
+    corr: number | null
+    n_obs: number
+  }
+}
+
+export interface VolResult {
+  ewma: EWMAPayload | null
+  garch: GARCHFitPayload | null
+}
+
 // ---------- Chart helpers ----------
 
 /** One row of data used by Recharts */

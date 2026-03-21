@@ -14,6 +14,9 @@ import type {
   CorrelationPayload,
   FactorSpec,
   FactorPayload,
+  EWMAPayload,
+  GARCHFitPayload,
+  VolModelConfig,
 } from "@/lib/types"
 
 const api = axios.create({
@@ -95,6 +98,41 @@ export async function computeFactors(
       benchmark: f.benchmark ?? null,
       min_periods: f.minPeriods ?? null,
     })),
+  })
+  return data
+}
+
+// ---------- Volatility Models ----------
+
+export async function computeEWMA(
+  payload: DataPayload,
+  cfg: VolModelConfig["ewma"],
+): Promise<EWMAPayload> {
+  const { data } = await api.post("/api/v1/vol/ewma", {
+    dates: payload.dates,
+    columns: payload.columns,
+    data: payload.data,
+    lam: cfg.lam,
+    annualize: cfg.annualize,
+  })
+  return data
+}
+
+export async function fitGARCH(
+  payload: DataPayload,
+  cfg: VolModelConfig,
+): Promise<GARCHFitPayload> {
+  const { data } = await api.post("/api/v1/vol/garch/fit", {
+    dates: payload.dates,
+    columns: payload.columns,
+    data: payload.data,
+    column: cfg.column,
+    p: cfg.garch.p,
+    q: cfg.garch.q,
+    dist: cfg.garch.dist,
+    horizon: cfg.garch.horizon,
+    annualize: cfg.garch.annualize,
+    eval_window: cfg.garch.evalWindow,
   })
   return data
 }
